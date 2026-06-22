@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>monika@portfolio:~$</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;700&family=Oxanium:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e0c;
+    --panel:#0f1512;
+    --panel-2:#0c100e;
+    --border:#1c2620;
+    --border-bright:#26352c;
+    --green:#39ff8c;
+    --green-dim:#1f8f54;
+    --cyan:#3df0ff;
+    --cyan-dim:#1f8a96;
+    --amber:#ffb347;
+    --amber-dim:#a3743a;
+    --text:#c9e6d4;
+    --text-dim:#5a7468;
+    --text-faint:#3a4a42;
+    --mono:'JetBrains Mono', monospace;
+    --display:'Bebas Neue', sans-serif;
+    --body:'Oxanium', sans-serif;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--body);
+    line-height:1.6;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  body::before{
+    content:"";
+    position:fixed;
+    top:0;left:0;right:0;bottom:0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(57,255,140,0.025) 0px, rgba(57,255,140,0.025) 1px, transparent 1px, transparent 3px);
+    pointer-events:none;
+    z-index:9999;
+    mix-blend-mode:overlay;
+  }
+
+  body::after{
+    content:"";
+    position:fixed;
+    top:0;left:0;right:0;bottom:0;
+    background:radial-gradient(ellipse at 50% 0%, rgba(57,255,140,0.05), transparent 60%);
+    pointer-events:none;
+    z-index:1;
+  }
+
+  ::selection{background:var(--green);color:#04140a;}
+
+  a{color:var(--cyan);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+
+  :focus-visible{
+    outline:2px solid var(--cyan);
+    outline-offset:2px;
+  }
+
+  .scanline-glow{
+    text-shadow:0 0 8px currentColor;
+  }
+
+  /* ---------- layout shell ---------- */
+  .crt-frame{
+    max-width:980px;
+    margin:0 auto;
+    padding:24px 20px 80px;
+    position:relative;
+    z-index:2;
+  }
+
+  /* ---------- top bar / window chrome ---------- */
+  .winbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--panel);
+    border:1px solid var(--border-bright);
+    border-bottom:none;
+    border-radius:8px 8px 0 0;
+    padding:10px 16px;
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-dim);
+    position:sticky;
+    top:12px;
+    z-index:50;
+    backdrop-filter:blur(6px);
+  }
+  .winbar .dots{display:flex;gap:8px;}
+  .dots span{width:10px;height:10px;border-radius:50%;display:inline-block;}
+  .dots .r{background:#ff5f57;}
+  .dots .y{background:#febc2e;}
+  .dots .g{background:#28c840;}
+  .winbar .path{color:var(--text-dim);}
+  .winbar .clock{color:var(--green-dim);}
+
+  .terminal-body{
+    border:1px solid var(--border-bright);
+    border-top:none;
+    border-radius:0 0 8px 8px;
+    background:linear-gradient(180deg, var(--panel-2), var(--bg) 40%);
+    padding:0;
+  }
+
+  /* ---------- nav as prompt list ---------- */
+  nav{
+    display:flex;
+    flex-wrap:wrap;
+    gap:4px 22px;
+    padding:18px 24px;
+    border-bottom:1px dashed var(--border);
+    font-family:var(--mono);
+    font-size:12.5px;
+  }
+  nav a{
+    color:var(--text-dim);
+    white-space:nowrap;
+  }
+  nav a::before{content:"./";color:var(--text-faint);}
+  nav a:hover{color:var(--green);text-decoration:none;text-shadow:0 0 6px var(--green);}
+
+  /* ---------- generic section ---------- */
+  section{
+    padding:56px 28px;
+    border-bottom:1px dashed var(--border);
+    position:relative;
+  }
+  section:last-of-type{border-bottom:none;}
+
+  .cmd-line{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--text-dim);
+    margin-bottom:18px;
+    display:flex;
+    gap:8px;
+    align-items:baseline;
+    flex-wrap:wrap;
+  }
+  .cmd-line .prompt{color:var(--green);}
+  .cmd-line .at{color:var(--text-faint);}
+  .cmd-line .cmd{color:var(--cyan);}
+  .cmd-line .arg{color:var(--amber);}
+
+  h2.section-title{
+    font-family:var(--display);
+    font-size:clamp(34px, 6vw, 56px);
+    letter-spacing:2px;
+    color:var(--green);
+    text-shadow:0 0 18px rgba(57,255,140,0.35);
+    line-height:1;
+    margin-bottom:6px;
+    text-transform:uppercase;
+  }
+  .section-sub{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-dim);
+    margin-bottom:28px;
+    letter-spacing:0.5px;
+  }
+  .section-sub .ok{color:var(--green-dim);}
+
+  /* ---------- hero ---------- */
+  .hero{
+    padding:70px 28px 60px;
+    border-bottom:1px dashed var(--border);
+  }
+  .boot-log{
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:var(--text-faint);
+    line-height:1.9;
+    margin-bottom:30px;
+    min-height:80px;
+  }
+  .boot-log .ok{color:var(--green-dim);}
+  .boot-log .tag{color:var(--cyan-dim);}
+
+  .hero-title{
+    font-family:var(--display);
+    font-size:clamp(48px, 11vw, 110px);
+    line-height:0.95;
+    letter-spacing:1px;
+    color:var(--text);
+    text-transform:uppercase;
+  }
+  .hero-title .accent{
+    color:var(--green);
+    text-shadow:0 0 24px rgba(57,255,140,0.45);
+  }
+  .hero-role{
+    font-family:var(--mono);
+    font-size:clamp(13px,2.4vw,16px);
+    color:var(--cyan);
+    margin-top:14px;
+    letter-spacing:0.5px;
+  }
+  .hero-role .caret{
+    display:inline-block;
+    width:9px;height:16px;
+    background:var(--green);
+    margin-left:6px;
+    vertical-align:-3px;
+    animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink{50%{opacity:0;}}
+
+  .hero-desc{
+    margin-top:24px;
+    max-width:640px;
+    font-size:15px;
+    color:var(--text);
+    font-family:var(--body);
+  }
+  .hero-actions{
+    margin-top:30px;
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    font-family:var(--mono);
+    font-size:12.5px;
+    padding:11px 20px;
+    border-radius:4px;
+    border:1px solid var(--border-bright);
+    color:var(--text);
+    cursor:pointer;
+    background:transparent;
+    transition:all .15s ease;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .btn.primary{
+    border-color:var(--green-dim);
+    color:var(--green);
+  }
+  .btn.primary:hover{
+    background:rgba(57,255,140,0.08);
+    box-shadow:0 0 16px rgba(57,255,140,0.25);
+  }
+  .btn.amber{border-color:var(--amber-dim);color:var(--amber);}
+  .btn.amber:hover{background:rgba(255,179,71,0.08);box-shadow:0 0 16px rgba(255,179,71,0.25);}
+  .btn.cyan{border-color:var(--cyan-dim);color:var(--cyan);}
+  .btn.cyan:hover{background:rgba(61,240,255,0.08);box-shadow:0 0 16px rgba(61,240,255,0.25);}
+
+  /* ---------- about / summary ---------- */
+  .about-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:24px;
+  }
+  .about-text{
+    font-size:14.5px;
+    color:var(--text);
+    max-width:680px;
+  }
+  .stat-row{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(140px,1fr));
+    gap:14px;
+    margin-top:26px;
+  }
+  .stat{
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:16px;
+    background:rgba(255,255,255,0.012);
+  }
+  .stat .num{
+    font-family:var(--mono);
+    font-size:24px;
+    font-weight:700;
+    color:var(--cyan);
+  }
+  .stat .lbl{
+    font-family:var(--mono);
+    font-size:10.5px;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    letter-spacing:1px;
+    margin-top:4px;
+  }
+
+  /* ---------- skills ---------- */
+  .skill-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(230px,1fr));
+    gap:18px;
+  }
+  .skill-card{
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:18px 18px 16px;
+    background:rgba(255,255,255,0.012);
+    position:relative;
+    overflow:hidden;
+  }
+  .skill-card::before{
+    content:"";
+    position:absolute;
+    top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg, var(--cat-color), transparent);
+  }
+  .skill-card .cat-label{
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--cat-color);
+    margin-bottom:12px;
+    display:block;
+  }
+  .skill-list{list-style:none;}
+  .skill-list li{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--text);
+    padding:6px 0;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .skill-list li:last-child{border-bottom:none;}
+  .skill-list li::before{
+    content:"";
+    width:6px;height:6px;
+    background:var(--cat-color);
+    box-shadow:0 0 6px var(--cat-color);
+    flex-shrink:0;
+    border-radius:1px;
+  }
+
+  .skill-card.green{--cat-color:var(--green);}
+  .skill-card.cyan{--cat-color:var(--cyan);}
+  .skill-card.amber{--cat-color:var(--amber);}
+
+  /* ---------- education ---------- */
+  .edu-card{
+    border:1px solid var(--border-bright);
+    border-radius:6px;
+    padding:24px;
+    background:linear-gradient(135deg, rgba(57,255,140,0.04), transparent 60%);
+  }
+  .edu-top{
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:baseline;
+    margin-bottom:6px;
+  }
+  .edu-degree{
+    font-family:var(--body);
+    font-weight:700;
+    font-size:17px;
+    color:var(--text);
+  }
+  .edu-years{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--amber);
+  }
+  .edu-school{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--cyan);
+    margin-bottom:14px;
+  }
+  .cgpa-line{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--text-dim);
+    margin-bottom:18px;
+  }
+  .cgpa-line .val{color:var(--green);font-weight:700;}
+  .cgpa-bar{
+    width:160px;
+    height:6px;
+    background:var(--border);
+    border-radius:3px;
+    overflow:hidden;
+    display:inline-block;
+    vertical-align:middle;
+    margin-left:10px;
+  }
+  .cgpa-fill{
+    height:100%;
+    width:83%;
+    background:linear-gradient(90deg, var(--green-dim), var(--green));
+    box-shadow:0 0 8px var(--green);
+  }
+  .course-tags{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .course-tags span{
+    font-family:var(--mono);
+    font-size:11px;
+    border:1px solid var(--border-bright);
+    color:var(--text-dim);
+    padding:5px 10px;
+    border-radius:20px;
+  }
+
+  /* ---------- certifications ---------- */
+  .cert-list{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+  .cert-row{
+    display:grid;
+    grid-template-columns:28px 1fr auto;
+    align-items:center;
+    gap:14px;
+    padding:14px 16px;
+    border:1px solid transparent;
+    border-bottom:1px solid var(--border);
+    font-family:var(--mono);
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .cert-row:hover{
+    background:rgba(57,255,140,0.035);
+    border-color:var(--border-bright);
+  }
+  .cert-row .idx{color:var(--text-faint);font-size:12px;}
+  .cert-row .name{color:var(--text);font-size:13.5px;}
+  .cert-row .issuer{color:var(--text-dim);font-size:11.5px;}
+  .cert-row .status{
+    font-size:10.5px;
+    color:var(--green);
+    border:1px solid var(--green-dim);
+    padding:3px 8px;
+    border-radius:3px;
+    letter-spacing:0.5px;
+    white-space:nowrap;
+  }
+
+  /* ---------- contact ---------- */
+  .contact-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+    gap:16px;
+  }
+  .contact-card{
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:18px;
+    font-family:var(--mono);
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .contact-card .k{
+    font-size:10.5px;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    letter-spacing:1px;
+  }
+  .contact-card .v{
+    font-size:14px;
+    color:var(--cyan);
+    word-break:break-word;
+  }
+  .contact-card.amber .v{color:var(--amber);}
+  .contact-card.green .v{color:var(--green);}
+
+  /* ---------- shell (signature interactive element) ---------- */
+  .shell{
+    padding:50px 28px 60px;
+  }
+  .shell-window{
+    border:1px solid var(--border-bright);
+    border-radius:8px;
+    background:#070b09;
+    box-shadow:0 0 40px rgba(57,255,140,0.06) inset;
+  }
+  .shell-output{
+    height:320px;
+    overflow-y:auto;
+    padding:18px 18px 6px;
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--text);
+    line-height:1.7;
+    scrollbar-width:thin;
+    scrollbar-color:var(--border-bright) transparent;
+  }
+  .shell-output::-webkit-scrollbar{width:8px;}
+  .shell-output::-webkit-scrollbar-thumb{background:var(--border-bright);border-radius:4px;}
+  .shell-line{margin-bottom:4px;white-space:pre-wrap;word-break:break-word;}
+  .shell-line.echo{color:var(--text-dim);}
+  .shell-line.echo .p{color:var(--green);}
+  .shell-line.out{color:var(--text);}
+  .shell-line.link a{color:var(--cyan);}
+  .shell-line.err{color:var(--amber);}
+  .shell-line.sys{color:var(--green-dim);}
+
+  .shell-input-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border-top:1px dashed var(--border);
+    padding:12px 18px;
+    font-family:var(--mono);
+  }
+  .shell-input-row .p{color:var(--green);font-size:13px;flex-shrink:0;}
+  .shell-input-row input{
+    flex:1;
+    background:transparent;
+    border:none;
+    outline:none;
+    color:var(--text);
+    font-family:var(--mono);
+    font-size:13px;
+    caret-color:var(--green);
+  }
+  .shell-hint{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--text-faint);
+    margin-top:10px;
+  }
+  .shell-hint span{color:var(--cyan-dim);}
+
+  /* ---------- footer ---------- */
+  footer{
+    padding:26px 28px;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--text-faint);
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  footer .pulse{
+    width:7px;height:7px;
+    border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 8px var(--green);
+    display:inline-block;
+    margin-right:6px;
+    animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+  @media (max-width:600px){
+    section{padding:42px 18px;}
+    .hero{padding:50px 18px 40px;}
+    .cmd-line{font-size:11.5px;}
+    nav{font-size:11.5px;gap:4px 16px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+<div class="crt-frame">
+
+  <div class="winbar">
+    <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+    <div class="path">monika@portfolio:~/home <span style="opacity:.5">— 80x24</span></div>
+    <div class="clock" id="clock">00:00:00</div>
+  </div>
+
+  <div class="terminal-body">
+
+    <nav>
+      <a href="#about">about</a>
+      <a href="#skills">skills</a>
+      <a href="#education">education</a>
+      <a href="#certs">certifications</a>
+      <a href="#contact">contact</a>
+      <a href="#shell">shell</a>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="boot-log" id="bootLog"></div>
+
+      <h1 class="hero-title">MONIKA <span class="accent">V.</span></h1>
+      <div class="hero-role">B.Tech CSBS — Computer Science &amp; Business Systems<span class="caret"></span></div>
+      <p class="hero-desc">
+        I build at the seam between code and business logic — writing software that holds
+        up technically while actually solving the problem the business has. Currently
+        sharpening that edge through cloud systems, neural networks, and supply chain analytics
+        at Kingston Engineering College.
+      </p>
+      <div class="hero-actions">
+        <button class="btn primary" onclick="document.getElementById('shell').scrollIntoView({behavior:'smooth'})">$ run --contact</button>
+        <a class="btn cyan" href="https://www.linkedin.com/in/monika-v-a35aa232a" target="_blank" rel="noopener">↗ linkedin</a>
+        <a class="btn amber" href="https://github.com/monisidhwin" target="_blank" rel="noopener">↗ github</a>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about">
+      <div class="cmd-line"><span class="prompt">monika@portfolio</span><span class="at">:~$</span> <span class="cmd">cat</span> <span class="arg">about.md</span></div>
+      <h2 class="section-title">Summary</h2>
+      <div class="section-sub"><span class="ok">[ status: ok ]</span> read 1 file, 0 errors</div>
+
+      <div class="about-grid">
+        <p class="about-text">
+          Motivated B.Tech graduate in Computer Science and Business Systems with a strong
+          foundation in programming, data structures, and business-oriented problem solving.
+          I bring analytical thinking, clear communication, and a teamwork-first mindset to
+          every project — with the specific goal of bridging technical solutions and real
+          business needs, not just shipping code for its own sake. Eager to contribute to
+          organizational growth while continuously learning and adapting to new technologies
+          and processes.
+        </p>
+
+        <div class="stat-row">
+          <div class="stat"><div class="num">8.3</div><div class="lbl">CGPA</div></div>
+          <div class="stat"><div class="num">2027</div><div class="lbl">Grad Year</div></div>
+          <div class="stat"><div class="num">4</div><div class="lbl">Certifications</div></div>
+          <div class="stat"><div class="num">2</div><div class="lbl">Core Languages</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills">
+      <div class="cmd-line"><span class="prompt">monika@portfolio</span><span class="at">:~$</span> <span class="cmd">ls</span> <span class="arg">-la skills/</span></div>
+      <h2 class="section-title">Skills</h2>
+      <div class="section-sub"><span class="ok">[ status: ok ]</span> 3 categories indexed</div>
+
+      <div class="skill-grid">
+        <div class="skill-card green">
+          <span class="cat-label">// languages</span>
+          <ul class="skill-list">
+            <li>Python</li>
+            <li>Java</li>
+          </ul>
+        </div>
+        <div class="skill-card cyan">
+          <span class="cat-label">// technical</span>
+          <ul class="skill-list">
+            <li>Coding &amp; Programming</li>
+            <li>Web Development</li>
+          </ul>
+        </div>
+        <div class="skill-card amber">
+          <span class="cat-label">// soft skills</span>
+          <ul class="skill-list">
+            <li>Communication</li>
+            <li>Problem Solving</li>
+            <li>Teamwork &amp; Collaboration</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section id="education">
+      <div class="cmd-line"><span class="prompt">monika@portfolio</span><span class="at">:~$</span> <span class="cmd">tail</span> <span class="arg">-f education.log</span></div>
+      <h2 class="section-title">Education</h2>
+      <div class="section-sub"><span class="ok">[ status: in_progress ]</span> expected completion 2027</div>
+
+      <div class="edu-card">
+        <div class="edu-top">
+          <div class="edu-degree">B.Tech — Computer Science and Business Systems</div>
+          <div class="edu-years">2023 — 2027</div>
+        </div>
+        <div class="edu-school">Kingston Engineering College, Vellore</div>
+
+        <div class="cgpa-line">
+          cgpa: <span class="val">8.3</span> / 10.0
+          <span class="cgpa-bar"><span class="cgpa-fill"></span></span>
+        </div>
+
+        <div class="course-tags">
+          <span>Cloud Computing</span>
+          <span>Database Management Systems</span>
+          <span>Neural Networks &amp; Deep Learning</span>
+          <span>Supply Chain Management</span>
+          <span>Marketing Research &amp; Management</span>
+          <span>Business Analytics</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CERTIFICATIONS -->
+    <section id="certs">
+      <div class="cmd-line"><span class="prompt">monika@portfolio</span><span class="at">:~$</span> <span class="cmd">cat</span> <span class="arg">certs.list</span></div>
+      <h2 class="section-title">Certifications</h2>
+      <div class="section-sub"><span class="ok">[ status: ok ]</span> 4 records found</div>
+
+      <div class="cert-list">
+        <div class="cert-row">
+          <span class="idx">01</span>
+          <span class="name">Certified Ethical Hacker <span class="issuer">— Infosys</span></span>
+          <span class="status">VERIFIED</span>
+        </div>
+        <div class="cert-row">
+          <span class="idx">02</span>
+          <span class="name">Python Programming <span class="issuer">— Infosys</span></span>
+          <span class="status">VERIFIED</span>
+        </div>
+        <div class="cert-row">
+          <span class="idx">03</span>
+          <span class="name">UI/UX Design <span class="issuer">— GUVI</span></span>
+          <span class="status">VERIFIED</span>
+        </div>
+        <div class="cert-row">
+          <span class="idx">04</span>
+          <span class="name">Data Analytics <span class="issuer">— Simplilearn</span></span>
+          <span class="status">VERIFIED</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact">
+      <div class="cmd-line"><span class="prompt">monika@portfolio</span><span class="at">:~$</span> <span class="cmd">whoami</span> <span class="arg">--contact</span></div>
+      <h2 class="section-title">Contact</h2>
+      <div class="section-sub"><span class="ok">[ status: ok ]</span> reachable on 3 channels</div>
+
+      <div class="contact-grid">
+        <div class="contact-card cyan">
+          <span class="k">email</span>
+          <a class="v" href="mailto:monisidhwin@gmail.com">monisidhwin@gmail.com</a>
+        </div>
+        <div class="contact-card amber">
+          <span class="k">phone</span>
+          <a class="v" href="tel:+917708610775">+91 77086 10775</a>
+        </div>
+        <div class="contact-card green">
+          <span class="k">linkedin</span>
+          <a class="v" href="https://www.linkedin.com/in/monika-v-a35aa232a" target="_blank" rel="noopener">/in/monika-v-a35aa232a</a>
+        </div>
+        <div class="contact-card cyan">
+          <span class="k">github</span>
+          <a class="v" href="https://github.com/monisidhwin" target="_blank" rel="noopener">/monisidhwin</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHELL (signature element) -->
+    <section class="shell" id="shell">
+      <div class="cmd-line"><span class="prompt">monika@portfolio</span><span class="at">:~$</span> <span class="cmd">./</span><span class="arg">launch_shell.sh</span></div>
+      <h2 class="section-title">Live Session</h2>
+      <div class="section-sub"><span class="ok">[ status: listening ]</span> type <span style="color:var(--amber)">help</span> to see available commands</div>
+
+      <div class="shell-window">
+        <div class="shell-output" id="shellOutput"></div>
+        <div class="shell-input-row">
+          <span class="p">monika@portfolio:~$</span>
+          <input type="text" id="shellInput" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal command input" placeholder="type a command...">
+        </div>
+      </div>
+      <div class="shell-hint">try: <span>help</span> · <span>about</span> · <span>skills</span> · <span>education</span> · <span>certs</span> · <span>contact</span> · <span>sudo make me a sandwich</span> · <span>clear</span></div>
+    </section>
+
+    <footer>
+      <div><span class="pulse"></span>session active — uptime tracked client-side</div>
+      <div>© 2027 monika v. — built with semantic HTML, zero frameworks</div>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+  // live clock
+  function tick(){
+    const d = new Date();
+    document.getElementById('clock').textContent = d.toLocaleTimeString('en-GB');
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // boot log typed sequence
+  const bootLines = [
+    "[ 0.001234 ] booting profile kernel... <span class='ok'>done</span>",
+    "[ 0.041821 ] mounting /skills /education /certs... <span class='ok'>done</span>",
+    "[ 0.092004 ] loading identity: <span class='tag'>monika.v</span>",
+    "[ 0.103412 ] role: <span class='tag'>CS &amp; Business Systems Engineer (in training)</span>",
+    "[ 0.118890 ] all systems nominal. welcome."
+  ];
+  const bootLog = document.getElementById('bootLog');
+  let bi = 0;
+  function typeBootLine(){
+    if(bi >= bootLines.length) return;
+    const div = document.createElement('div');
+    bootLog.appendChild(div);
+    div.innerHTML = bootLines[bi];
+    bi++;
+    setTimeout(typeBootLine, 220);
+  }
+  typeBootLine();
+
+  // ---------- interactive shell ----------
+  const output = document.getElementById('shellOutput');
+  const input = document.getElementById('shellInput');
+
+  function printLine(text, cls){
+    const div = document.createElement('div');
+    div.className = 'shell-line ' + (cls || 'out');
+    div.innerHTML = text;
+    output.appendChild(div);
+    output.scrollTop = output.scrollHeight;
+  }
+
+  function echoCmd(cmd){
+    printLine('<span class="p">monika@portfolio:~$</span> ' + escapeHtml(cmd), 'echo');
+  }
+
+  function escapeHtml(s){
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  const commands = {
+    help: () => [
+      'available commands:',
+      '  about        - quick summary',
+      '  skills       - technical &amp; soft skills',
+      '  education    - degree &amp; coursework',
+      '  certs        - certifications list',
+      '  contact      - phone, email, links',
+      '  github       - open github profile',
+      '  linkedin     - open linkedin profile',
+      '  whoami       - identity check',
+      '  clear        - clear the terminal',
+      '  goto &lt;section&gt; - jump to a page section (e.g. goto education)'
+    ].join('\n'),
+
+    about: () => 'B.Tech CS &amp; Business Systems student (2023–2027), CGPA 8.3.\nBuilds software with one eye on the business problem it actually solves.',
+
+    skills: () => 'languages: Python, Java\ntechnical: Coding, Web Development\nsoft: Communication, Problem Solving, Teamwork',
+
+    education: () => 'Kingston Engineering College, Vellore\nB.Tech - Computer Science and Business Systems (2023-2027)\nCGPA: 8.3\ncoursework: Cloud Computing, DBMS, Neural Networks & Deep Learning,\n            Supply Chain Management, Marketing Research, Business Analytics',
+
+    certs: () => '01. Certified Ethical Hacker — Infosys\n02. Python Programming — Infosys\n03. UI/UX Design — GUVI\n04. Data Analytics — Simplilearn',
+
+    contact: () => 'email : monisidhwin@gmail.com\nphone : +91 77086 10775\nlinkedin : linkedin.com/in/monika-v-a35aa232a\ngithub   : github.com/monisidhwin',
+
+    whoami: () => 'monika_v — engineer, bridge-builder between tech and business.',
+
+    github: () => {
+      window.open('https://github.com/monisidhwin', '_blank', 'noopener');
+      return 'opening github.com/monisidhwin ...';
+    },
+
+    linkedin: () => {
+      window.open('https://www.linkedin.com/in/monika-v-a35aa232a', '_blank', 'noopener');
+      return 'opening linkedin profile ...';
+    },
+
+    clear: () => { output.innerHTML = ''; return null; },
+
+    sudo: (rest) => {
+      if(rest.join(' ').includes('make me a sandwich')) return 'permission denied: nice try though.';
+      return 'permission denied: this user is not in the sudoers file. this incident will be reported (it will not).';
+    }
+  };
+
+  function runCommand(raw){
+    const trimmed = raw.trim();
+    if(!trimmed) return;
+    echoCmd(raw);
+
+    const parts = trimmed.split(/\s+/);
+    let cmd = parts[0].toLowerCase();
+    let rest = parts.slice(1);
+
+    if(cmd === 'goto' && rest.length){
+      const target = rest[0].toLowerCase();
+      const el = document.getElementById(target);
+      if(el){
+        el.scrollIntoView({behavior:'smooth'});
+        printLine('jumping to #' + target + ' ...', 'sys');
+      } else {
+        printLine('no such section: ' + escapeHtml(target), 'err');
+      }
+      return;
+    }
+
+    if(commands[cmd]){
+      const res = commands[cmd](rest);
+      if(res !== null && res !== undefined){
+        printLine(res.replace(/\n/g,'<br>'), 'out');
+      }
+    } else {
+      printLine('command not found: ' + escapeHtml(cmd) + ' — type "help" for a list.', 'err');
+    }
+  }
+
+  input.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter'){
+      const val = input.value;
+      input.value = '';
+      runCommand(val);
+    }
+  });
+
+  // welcome message in shell
+  printLine('welcome to monika\'s live session. type <strong>help</strong> to get started.', 'sys');
+</script>
+
+</body>
+</html>
